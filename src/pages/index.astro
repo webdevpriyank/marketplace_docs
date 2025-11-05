@@ -84,7 +84,7 @@ const endpoints = apiData.item || [];
                 </section>
 
                 <!-- Request Parameters -->
-                {endpoint.request?.url?.query?.length > 0 && (
+                {(endpoint.request?.url?.query?.length > 0 || endpoint.request?.url?.query_parameters_datatype?.length > 0) && (
                   <section class="bg-amber-50 rounded-xl border border-amber-200 overflow-hidden">
                     <h3 class="text-lg font-bold text-amber-800 p-6 pb-4 flex items-center gap-2">
                       <div class="w-3 h-3 bg-amber-600 rounded-full"></div>
@@ -97,18 +97,45 @@ const endpoints = apiData.item || [];
                             <th class="px-6 py-3 text-left text-sm font-bold text-amber-800">Parameter</th>
                             <th class="px-6 py-3 text-left text-sm font-bold text-amber-800">Value</th>
                             <th class="px-6 py-3 text-left text-sm font-bold text-amber-800">Type</th>
+                            <th class="px-6 py-3 text-left text-sm font-bold text-amber-800">Required</th>
                           </tr>
                         </thead>
                         <tbody class="divide-y divide-amber-200">
-                          {endpoint.request.url.query.map((param) => (
-                            <tr class="hover:bg-amber-25 transition-colors">
-                              <td class="px-6 py-3 text-sm font-mono font-semibold text-gray-900">{param.key}</td>
-                              <td class="px-6 py-3 text-sm text-gray-700">{param.value || 'N/A'}</td>
-                              <td class="px-6 py-3 text-sm">
-                                <span class="px-2 py-1 bg-amber-200 text-amber-800 rounded text-xs font-medium">string</span>
-                              </td>
-                            </tr>
-                          ))}
+                          {(() => {
+                            if (endpoint.request?.url?.query_parameters_datatype?.length > 0) {
+                              return endpoint.request.url.query_parameters_datatype.map((param) => (
+                                <tr class="hover:bg-amber-25 transition-colors">
+                                  <td class="px-6 py-3 text-sm font-mono font-semibold text-gray-900">{param.name}</td>
+                                  <td class="px-6 py-3 text-sm text-gray-700">{param.value || 'N/A'}</td>
+                                  <td class="px-6 py-3 text-sm">
+                                    <span class="px-2 py-1 bg-amber-200 text-amber-800 rounded text-xs font-medium">
+                                      {param.schema?.type || 'string'}
+                                    </span>
+                                  </td>
+                                  <td class="px-6 py-3 text-sm">
+                                    {param.required === true ? 
+                                      <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-semibold">REQUIRED</span> : 
+                                      <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs">Optional</span>
+                                    }
+                                  </td>
+                                </tr>
+                              ));
+                            } else if (endpoint.request?.url?.query?.length > 0) {
+                              return endpoint.request.url.query.map((param) => (
+                                <tr class="hover:bg-amber-25 transition-colors">
+                                  <td class="px-6 py-3 text-sm font-mono font-semibold text-gray-900">{param.key}</td>
+                                  <td class="px-6 py-3 text-sm text-gray-700">{param.value || 'N/A'}</td>
+                                  <td class="px-6 py-3 text-sm">
+                                    <span class="px-2 py-1 bg-amber-200 text-amber-800 rounded text-xs font-medium">string</span>
+                                  </td>
+                                  <td class="px-6 py-3 text-sm">
+                                    <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs">Optional</span>
+                                  </td>
+                                </tr>
+                              ));
+                            }
+                            return [];
+                          })()}
                         </tbody>
                       </table>
                     </div>
@@ -141,7 +168,10 @@ const endpoints = apiData.item || [];
                                 </span>
                               </td>
                               <td class="px-6 py-3 text-sm text-gray-600">
-                                <span class={`w-4 h-4 rounded-full inline-block ${value.required ? 'bg-green-500' : 'bg-gray-300'}`}></span>
+                                {value.required ? 
+                                  <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-semibold">REQUIRED</span> : 
+                                  <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs">Optional</span>
+                                }
                               </td>
                             </tr>
                           ))}
